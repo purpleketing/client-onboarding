@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { Slide } from "@/lib/slides";
 import { Icon } from "./Icon";
 
@@ -7,7 +7,7 @@ import { Icon } from "./Icon";
  * One slide. Every slide has its own layout so the deck never repeats itself.
  * Everything inside is sized in em, so it scales with the stage.
  * The surfaces stay light and calm: white, warm beige and soft lilac, with
- * purple kept for accents.
+ * purple kept for accents. Little text: Alex explains the rest out loud.
  */
 export function SlideView({ slide }: { slide: Slide }) {
   const cls = `slide slide--${slide.kind}`;
@@ -41,134 +41,150 @@ export function SlideView({ slide }: { slide: Slide }) {
             <p className="layers__closing">{slide.closing}</p>
           </div>
           <div className="layers__stack">
-            <div className="layer layer--you">
-              <span className="tag">
-                <Icon name="user" />
-                {slide.you.tag}
-              </span>
-              <p>{slide.you.text}</p>
-              <ul className="chips">
-                {slide.you.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="layer layer--purple">
-              <span className="tag">
-                <Icon name="shield" />
-                {slide.purple.tag}
-              </span>
-              <h2>{slide.purple.heading}</h2>
-              <ul>
-                {slide.purple.items.map((item) => (
-                  <li key={item}>
-                    <span className="tick">
-                      <Icon name="check" />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      );
-
-    case "pillars": {
-      const [first, ...rest] = slide.items;
-      return (
-        <section className={cls} aria-label={slide.label}>
-          <header className="head">
-            <h1 className="title">{slide.title}</h1>
-            <p className="lead">{slide.subtitle}</p>
-          </header>
-          <div className="pillars">
-            <article className="pillar pillar--feature">
-              <div className="photo">
-                <Image src={slide.photo} alt={slide.photoAlt} fill sizes="40vw" />
+            {slide.cards.map((card, i) => (
+              <div key={card.tag} className={`layer${i === 1 ? " layer--tint" : ""}`}>
+                <span className="tag">
+                  <Icon name={card.icon} />
+                  {card.tag}
+                </span>
+                <p>{card.text}</p>
+                <ul className="chips">
+                  {card.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </div>
-              <div className="pillar__body">
-                <span className="pillar__num">01</span>
-                <div>
-                  <h2>
-                    <Icon name={first.icon} />
-                    {first.title}
-                  </h2>
-                  <p>{first.text}</p>
-                </div>
-              </div>
-            </article>
-            {rest.map((item, i) => (
-              <article key={item.title} className="pillar">
-                <div className="pillar__body">
-                  <span className="pillar__num">{String(i + 2).padStart(2, "0")}</span>
-                  <div>
-                    <h2>
-                      <Icon name={item.icon} />
-                      {item.title}
-                    </h2>
-                    <p>{item.text}</p>
-                  </div>
-                </div>
-              </article>
             ))}
           </div>
         </section>
       );
-    }
 
-    case "foundation":
+    case "setup":
       return (
         <section className={cls} aria-label={slide.label}>
-          <div className="foundation__photo">
-            <div className="photo">
-              <Image src={slide.photo} alt={slide.photoAlt} fill sizes="35vw" />
-            </div>
+          <div className="setup__main">
+            <p className="kicker">{slide.kicker}</p>
+            <h1 className="title">{slide.title}</h1>
+            <article className="card setup__card">
+              <h2>
+                <Icon name={slide.icon} />
+                {slide.heading}
+              </h2>
+              <p>
+                <Rich text={slide.text} />
+              </p>
+            </article>
           </div>
-          <div className="foundation__main">
-            <header className="head">
-              <h1 className="title">{slide.title}</h1>
-              <p className="lead">{slide.subtitle}</p>
-            </header>
-            <div className="foundation__blocks">
-              {slide.blocks.map((block) => (
-                <article key={block.title} className="card">
-                  <span className="badge">
-                    <Icon name={block.icon} />
-                  </span>
-                  <h2>{block.title}</h2>
-                  {block.lines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </article>
-              ))}
+          <div className="setup__photo">
+            <div className="photo">
+              <Image src={slide.photo} alt={slide.photoAlt} fill sizes="40vw" />
             </div>
           </div>
         </section>
       );
 
-    case "calendar": {
-      const called = new Map(slide.calls.map((c) => [c.week, c]));
-      const weeks = Array.from({ length: slide.weeks }, (_, i) => i + 1);
+    case "training":
+      return (
+        <section className={cls} aria-label={slide.label}>
+          <header className="head">
+            <p className="kicker">{slide.kicker}</p>
+            <h1 className="title">{slide.title}</h1>
+          </header>
+          <ol className="train">
+            {slide.items.map((item, i) => (
+              <li key={item.title} className="card" style={{ animationDelay: `${0.2 + i * 0.1}s` }}>
+                <span className="train__num">{String(i + 1).padStart(2, "0")}</span>
+                <Icon name={item.icon} className="train__icon" />
+                <h2>{item.title}</h2>
+                {item.text ? <p>{item.text}</p> : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+
+    case "foundation":
+      return (
+        <section className={cls} aria-label={slide.label}>
+          <div className="found__main">
+            <h1 className="title">{slide.title}</h1>
+            <div className="found__sum">
+              {slide.parts.map((part, i) => (
+                <Fragment key={part.phrase}>
+                  {i > 0 ? (
+                    <span className="found__plus" aria-hidden="true">
+                      +
+                    </span>
+                  ) : null}
+                  <div className="found__part">
+                    <Icon name={part.icon} className="found__icon" />
+                    <div>
+                      <p className="found__phrase">
+                        <mark>{part.phrase}</mark>
+                      </p>
+                      <p className="found__who">{part.who}</p>
+                      <ul className="chips">
+                        {part.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+          <div className="found__photo">
+            <div className="photo">
+              <Image src={slide.photo} alt={slide.photoAlt} fill sizes="35vw" />
+            </div>
+          </div>
+        </section>
+      );
+
+    case "timeline": {
+      const at = (week: number) => `${((week - 0.5) / slide.weeks) * 100}%`;
+      const called = new Set(slide.calls.map((c) => c.week));
+      const label = (call: (typeof slide.calls)[number]) => {
+        const align = call.week <= 2 ? "start" : call.week >= slide.weeks - 1 ? "end" : "center";
+        return (
+          <div key={call.week} className={`tl__label tl__label--${align}`} style={{ left: at(call.week), order: call.week }}>
+            <strong>{call.label}</strong>
+            {call.tag ? <span className="tl__tag">{call.tag}</span> : null}
+            <p>{call.text}</p>
+          </div>
+        );
+      };
       return (
         <section className={cls} aria-label={slide.label}>
           <header className="head head--wide">
             <h1 className="title">{slide.title}</h1>
-            <p className="cal__sub">{slide.subtitle}</p>
+            <p className="lead">{slide.subtitle}</p>
           </header>
-          <ol className="cal">
-            {weeks.map((week, i) => {
-              const call = called.get(week);
-              return (
-                <li key={week} className={call ? "is-call" : undefined} style={{ animationDelay: `${0.15 + i * 0.04}s` }}>
-                  <strong>{call ? call.label : `Week ${week}`}</strong>
-                  {call?.tag ? <span className="cal__tag">{call.tag}</span> : null}
-                  {call ? <p>{call.text}</p> : null}
-                </li>
-              );
-            })}
-          </ol>
-          <p className="cal__note">
+          <div className="tl">
+            <div className="tl__row tl__row--above">{slide.calls.filter((c) => c.place === "above").map(label)}</div>
+            <div className="tl__track">
+              <span className="tl__line" />
+              {Array.from({ length: slide.weeks }, (_, i) => i + 1).map((week) =>
+                called.has(week) ? (
+                  <span key={week} className="tl__node" style={{ left: at(week) }}>
+                    {week}
+                  </span>
+                ) : (
+                  <span key={week} className="tl__dot" style={{ left: at(week) }} />
+                ),
+              )}
+            </div>
+            <div className="tl__months">
+              {slide.months.map((month, i) => (
+                <span key={month} style={{ left: `${(i / (slide.months.length - 1)) * 100}%` }}>
+                  {month}
+                </span>
+              ))}
+            </div>
+            <div className="tl__row tl__row--below">{slide.calls.filter((c) => c.place === "below").map(label)}</div>
+          </div>
+          <p className="tl__note">
             <Icon name="chat" />
             <span>{slide.note}</span>
           </p>
@@ -176,27 +192,25 @@ export function SlideView({ slide }: { slide: Slide }) {
       );
     }
 
-    case "reasons":
+    case "anytime":
       return (
         <section className={cls} aria-label={slide.label}>
-          <header className="reasons__head">
-            <h1 className="title title--big">{slide.title}</h1>
-            <span className="rule" />
-            <p className="lead">{slide.subtitle}</p>
-            <div className="photo">
-              <Image src={slide.photo} alt={slide.photoAlt} fill sizes="35vw" />
-            </div>
+          <header className="any__head">
+            <p className="kicker">{slide.kicker}</p>
+            <h1 className="any__word">{slide.word}</h1>
+            <p className="lead">{slide.text}</p>
           </header>
-          <ul className="reasons__list">
-            {slide.items.map((item, i) => (
-              <li key={item.text} className="card" style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
-                <span className="badge">
+          <div className="any__list">
+            <p className="kicker">{slide.listTitle}</p>
+            <ul>
+              {slide.items.map((item, i) => (
+                <li key={item.text} className="card" style={{ animationDelay: `${0.2 + i * 0.08}s` }}>
                   <Icon name={item.icon} />
-                </span>
-                {item.text}
-              </li>
-            ))}
-          </ul>
+                  {item.text}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       );
 
@@ -206,52 +220,38 @@ export function SlideView({ slide }: { slide: Slide }) {
           <header className="head">
             <h1 className="title">{slide.title}</h1>
           </header>
-          <div className="timeoff">
-            <article className="pto">
-              <p className="kicker">{slide.pto.kicker}</p>
-              <div className="pto__figure">
-                <strong>
-                  <CountUp value={slide.pto.value} />
-                </strong>
-                <div>
-                  <span>{slide.pto.unit}</span>
-                  <em>{slide.pto.caption}</em>
+          <div className="off">
+            {slide.cards.map((card) => (
+              <article key={card.title} className="card off__card">
+                <h2>
+                  <Icon name={card.icon} />
+                  {card.title}
+                </h2>
+                <div className="off__feature">
+                  {"value" in card.feature ? (
+                    <p className="off__figure">
+                      <strong>
+                        <CountUp value={card.feature.value} />
+                      </strong>
+                      <span>{card.feature.unit}</span>
+                    </p>
+                  ) : (
+                    <Placeholder>{card.feature.placeholder}</Placeholder>
+                  )}
+                  <p className="off__caption">{card.feature.caption}</p>
                 </div>
-              </div>
-              <ul className="ticks">
-                {slide.pto.items.map((item) => (
-                  <li key={item}>
-                    <span className="tick">
-                      <Icon name="check" />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-            <article className="card holidays">
-              <h2>
-                <span className="badge">
-                  <Icon name="sun" />
-                </span>
-                {slide.holidays.title}
-              </h2>
-              <p>{slide.holidays.intro}</p>
-              <ul className="ticks">
-                {slide.holidays.items.map((item) => (
-                  <li key={item}>
-                    <span className="tick">
-                      <Icon name="check" />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="holidays__closing">
-                <Icon name="bell" />
-                <span>{slide.holidays.closing}</span>
-              </p>
-            </article>
+                <ul className="ticks">
+                  {card.items.map((item) => (
+                    <li key={item}>
+                      <span className="tick">
+                        <Icon name="check" />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
         </section>
       );
@@ -263,21 +263,25 @@ export function SlideView({ slide }: { slide: Slide }) {
             <p className="kicker">{slide.kicker}</p>
             <h1 className="title">{slide.title}</h1>
           </header>
-          <div className="billing">
-            {slide.items.map((item, i) => (
-              <article key={item.title} className={`card bill${i === 1 ? " bill--tint" : ""}`}>
-                <span className="badge">
-                  <Icon name={item.icon} />
-                </span>
-                <h2>{item.title}</h2>
-                <p>{item.text}</p>
-              </article>
+          <ol className="pay">
+            {slide.steps.map((step, i) => (
+              <li key={step.when} className="card" style={{ animationDelay: `${0.2 + i * 0.1}s` }}>
+                <Icon name={step.icon} className="pay__icon" />
+                <strong>{step.when}</strong>
+                <p>{step.text}</p>
+              </li>
             ))}
+          </ol>
+          <div className="pay__extras">
+            <p className="pill">
+              <Icon name="repeat" />
+              {slide.autopay}
+            </p>
+            <p className="pill pill--soft">
+              <Icon name="heart" />
+              {slide.thanks}
+            </p>
           </div>
-          <p className="billing__note">
-            <Icon name="heart" />
-            <span>{slide.note}</span>
-          </p>
         </section>
       );
 
@@ -288,53 +292,69 @@ export function SlideView({ slide }: { slide: Slide }) {
             <h1 className="title">
               {slide.titleTop} <span>{slide.titleBottom}</span>
             </h1>
-            <p className="refer__intro">{slide.intro}</p>
-            <div className="refer__rewards">
-              {slide.rewards.map((reward, i) => (
-                <article key={reward.title} className={`card reward${i === 1 ? " reward--tint" : ""}`}>
-                  <strong>
-                    $<CountUp value={reward.amount} />
-                  </strong>
-                  <h2>{reward.title}</h2>
-                  <p>{reward.text}</p>
-                </article>
+            <p className="lead">{slide.intro}</p>
+            <p className="kicker refer__ways-title">{slide.waysTitle}</p>
+            <ul className="chips refer__ways">
+              {slide.ways.map((way) => (
+                <li key={way}>{way}</li>
               ))}
-            </div>
+            </ul>
             <p className="refer__thanks">
               <Icon name="heart" />
               {slide.thanks}
             </p>
           </div>
-          <div className="refer__side">
-            <p className="kicker">{slide.howTitle}</p>
-            <ol className="refer__steps">
+          <div className="refer__rewards">
+            {slide.rewards.map((reward, i) => (
+              <article key={reward.title} className={`card reward${i === 1 ? " reward--tint" : ""}`}>
+                <strong>
+                  $<CountUp value={reward.amount} />
+                </strong>
+                <div>
+                  <h2>{reward.title}</h2>
+                  <p>{reward.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      );
+
+    case "affiliate":
+      return (
+        <section className={cls} aria-label={slide.label}>
+          <div className="aff__main">
+            <p className="kicker">{slide.kicker}</p>
+            <h1 className="title">{slide.title}</h1>
+            <p className="lead">{slide.lead}</p>
+            <ol className="aff__steps">
               {slide.steps.map((step) => (
                 <li key={step.title}>
                   <Icon name={step.icon} />
                   <div>
                     <h2>{step.title}</h2>
-                    <p>{step.text}</p>
+                    {step.text ? <p>{step.text}</p> : null}
                   </div>
                 </li>
               ))}
             </ol>
-            <figure className="refer__example">
-              <div className="browser">
-                <div className="browser__bar" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <div className="browser__page">
-                  <Image src={slide.example.image} alt={slide.example.imageAlt} fill sizes="45vw" />
-                </div>
-              </div>
-              <figcaption>
-                {slide.example.caption}
-                <span>{slide.example.url}</span>
-              </figcaption>
-            </figure>
           </div>
+          <figure className="aff__example">
+            <div className="browser">
+              <div className="browser__bar" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className="browser__page">
+                <Image src={slide.example.image} alt={slide.example.imageAlt} fill sizes="45vw" />
+              </div>
+            </div>
+            <figcaption>
+              {slide.example.caption}
+              <span>{slide.example.url}</span>
+            </figcaption>
+          </figure>
         </section>
       );
 
@@ -357,10 +377,14 @@ export function SlideView({ slide }: { slide: Slide }) {
                 <p className="person__names">{team.people.map((person) => person.name).join(" · ")}</p>
                 <h2>{team.name}</h2>
                 <p>{team.text}</p>
-                <a href={`mailto:${team.email}`}>
-                  {team.email.split("@")[0]}@<wbr />
-                  {team.email.split("@")[1]}
-                </a>
+                {typeof team.email === "string" ? (
+                  <a href={`mailto:${team.email}`}>
+                    {team.email.split("@")[0]}@<wbr />
+                    {team.email.split("@")[1]}
+                  </a>
+                ) : (
+                  <Placeholder className="person__email">{team.email.placeholder}</Placeholder>
+                )}
               </li>
             ))}
           </ul>
@@ -384,6 +408,20 @@ export function SlideView({ slide }: { slide: Slide }) {
         </section>
       );
   }
+}
+
+/** Text with ==highlighted== parts, drawn with the lilac highlighter. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split("==").map((part, i) => (i % 2 === 1 ? <mark key={i}>{part}</mark> : <Fragment key={i}>{part}</Fragment>))}
+    </>
+  );
+}
+
+/** Something Alex still has to send. Visible on purpose, so it is not forgotten. */
+function Placeholder({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={className ? `ph ${className}` : "ph"}>[{children}]</span>;
 }
 
 /**
